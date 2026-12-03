@@ -1,31 +1,1658 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>Unfamous · TELLABO</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="assets/css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>눈치 단타: 바이스 오피스 60초 (v11)</title>
+
+    <!-- SNS / 단톡방 공유용 OpenGraph 메타태그 -->
+    <meta property="og:title" content="눈치 단타: 바이스 오피스 60초 (v11)">
+    <meta property="og:description" content="시드 100만원으로 60초 안에 최대 1조원 달성 도전! 김 부장과 박 과장을 따돌리고 사직서를 던져라!">
+    <meta property="og:type" content="website">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=JetBrains+Mono:wght@600;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #06030e;
+            color: #f8fafc;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            touch-action: manipulation;
+        }
+        .font-title {
+            font-family: 'Black Han Sans', sans-serif;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .vice-scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.24) 50%
+            );
+            background-size: 100% 4px;
+        }
+        .vice-neon-text {
+            text-shadow: 0 0 12px rgba(236, 72, 153, 0.85), 0 0 24px rgba(6, 182, 212, 0.7);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-8px, -6px) rotate(-1deg); }
+            30% { transform: translate(8px, 5px) rotate(1deg); }
+            45% { transform: translate(-6px, 6px) rotate(-0.5deg); }
+            60% { transform: translate(6px, -5px) rotate(0.5deg); }
+            75% { transform: translate(-4px, 3px) rotate(0deg); }
+        }
+        .animate-shake {
+            animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes pumpGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.55), inset 0 0 12px rgba(255,255,255,0.2); }
+            50% { box-shadow: 0 0 36px rgba(6, 182, 212, 0.85), inset 0 0 20px rgba(255,255,255,0.4); }
+        }
+        .btn-pump {
+            animation: pumpGlow 1.4s infinite;
+            transition: transform 0.06s ease, filter 0.08s ease;
+        }
+        .btn-pump:active, .btn-pump.holding {
+            transform: scale(0.97) translateY(3px);
+            filter: brightness(1.18);
+        }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-145%); }
+        }
+        .animate-ticker {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 13s linear infinite;
+        }
+        @keyframes dangerEdgePulse {
+            0%, 100% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
+            50% { box-shadow: inset 0 0 36px 9px rgba(244, 63, 94, 0.88); }
+        }
+        .danger-edge {
+            animation: dangerEdgePulse 0.38s infinite;
+        }
+        @keyframes stampSlam {
+            0% { transform: scale(2.8) rotate(-14deg); opacity: 0; }
+            65% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+        .animate-stamp {
+            animation: stampSlam 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        }
+        input::placeholder {
+            color: #64748b;
+        }
+    </style>
 </head>
-<body>
-  <header>
-    <div><strong>Unfamous</strong> — TELLABO</div>
-    <button class="language-toggle" id="lang-toggle">KR</button>
-  </header>
-  <main>
-    <h1>Welcome to TELLABO</h1>
-    <p>The creator-brand collaboration lab.</p>
-    <p>Choose your path below:</p>
-    <ul>
-      <li><a href="brand.html">I'm a Brand</a></li>
-      <li><a href="creator.html">I'm a Creator</a></li>
-      <li><a href="match.html">Match Interface</a></li>
-      <li><a href="admin.html">Admin Dashboard</a></li>
-    </ul>
-  </main>
-  <footer>
-    &copy; 2025 Unfamous Inc. All rights reserved.
-  </footer>
-  <script src="assets/js/lang/switch.js"></script>
+<body class="flex flex-col items-center justify-center bg-[#06030e]">
+
+    <!-- 메인 게임 컨테이너 (모바일 퍼스트 최대 480px 중앙 정렬, 100dvh 고정) -->
+    <div id="gameWrapper" class="relative w-full max-w-[480px] h-[100dvh] sm:h-[96dvh] sm:max-h-[900px] sm:rounded-3xl bg-[#0d081d] border-0 sm:border-2 border-fuchsia-500/40 shadow-2xl flex flex-col overflow-hidden">
+
+        <!-- 바이스 시티 스캔라인 & 시각 경고 테두리 -->
+        <div class="pointer-events-none absolute inset-0 z-20 vice-scanlines opacity-20"></div>
+        <div id="visualAlertEdge" class="pointer-events-none absolute inset-0 z-30 transition-opacity duration-100 opacity-0"></div>
+
+        <!-- 적발 시 시말서 발부 순간 스탬프 오버레이 -->
+        <div id="caughtFlashOverlay" class="hidden absolute inset-0 z-40 bg-rose-950/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 pointer-events-none">
+            <div class="animate-stamp px-6 py-3.5 border-4 border-rose-500 bg-slate-950/95 shadow-[0_0_45px_rgba(244,63,94,0.95)] text-center rounded-2xl">
+                <div class="font-title text-4xl sm:text-5xl tracking-widest text-rose-500">
+                    시말서 발부!
+                </div>
+                <div id="caughtSubText" class="text-xs sm:text-sm font-black text-amber-300 mt-1.5">
+                    근무 태만 적발! (시말서 1/3장)
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. 상단 오피스 반실사 빌런 순찰 뷰포트 (김 부장 & 박 과장 2인 체제) -->
+        <div id="bossZone" class="relative h-[35%] min-h-[215px] w-full bg-[#090d1a] border-b-4 border-fuchsia-500/50 overflow-hidden flex flex-col justify-between p-2.5 sm:p-3 shrink-0">
+            <!-- 상단 HUD: 60.0s 타이머 | 현재 평가자산 | 시말서 3장 경고 | 음소거 -->
+            <div class="flex items-center justify-between z-20 gap-1.5">
+                <div id="timerPill" class="flex items-center gap-1 bg-slate-950/90 px-2.5 py-1 rounded-full border border-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+                    <span class="text-[10px] font-black text-cyan-300">TIME</span>
+                    <span id="timerText" class="text-sm sm:text-base font-black text-white font-mono-num">60.0s</span>
+                </div>
+
+                <div class="flex items-center gap-1 bg-slate-950/90 px-2.5 py-1 rounded-full border border-emerald-500/50">
+                    <span class="text-[10px] font-bold text-slate-400">자산</span>
+                    <span id="hudAssetBadge" class="text-xs font-black text-emerald-400 font-mono-num">100만원</span>
+                </div>
+
+                <!-- 시말서 카운트 (3장 누적 시 해고) -->
+                <div class="flex items-center gap-1 bg-slate-950/90 px-2.5 py-1 rounded-full border border-rose-500/50" title="시말서 3장 누적 시 즉시 해고됩니다!">
+                    <span class="text-[10px] text-slate-300 font-bold">시말서</span>
+                    <span id="strike1" class="text-xs text-slate-600 transition-all">📄</span>
+                    <span id="strike2" class="text-xs text-slate-600 transition-all">📄</span>
+                    <span id="strike3" class="text-xs text-slate-600 transition-all">📄</span>
+                </div>
+
+                <button id="muteBtn" class="w-8 h-8 rounded-full bg-slate-950/90 border border-slate-700 flex items-center justify-center text-sm hover:bg-slate-800 active:scale-90 transition shrink-0 cursor-pointer" aria-label="음소거 토글">
+                    🔊
+                </button>
+            </div>
+
+            <!-- 60fps 반실사(Semi-Realistic) 2인 빌런 렌더링 캔버스 -->
+            <canvas id="bossCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+            <!-- 빌런 대사 말풍선 & 통합 눈치 위험도 게이지 -->
+            <div class="relative z-20 flex flex-col items-center mt-auto">
+                <div id="bossSpeech" class="opacity-0 transition-opacity duration-150 mb-1.5 px-3 py-1 rounded-2xl bg-white/95 text-slate-950 font-black text-xs sm:text-sm shadow-lg border-2 border-fuchsia-600">
+                    "어이 김대리, 야근 수당 청구했나?"
+                </div>
+
+                <div class="w-full max-w-[350px] bg-slate-950/90 p-1.5 rounded-xl border border-fuchsia-500/40 backdrop-blur-sm">
+                    <div class="flex justify-between items-center text-[10px] font-bold mb-1 px-1">
+                        <span id="bossStatusLabel" class="text-cyan-300">🚶 뒤통수 순찰 중 (풀매수 가능)</span>
+                        <span id="suspicionPercent" class="font-mono-num text-slate-300">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="suspicionBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-600 transition-all duration-75 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 바이스 시티 밈 속보 뉴스 티커 -->
+        <div id="newsBar" class="h-7 bg-slate-950 border-b border-fuchsia-500/30 flex items-center overflow-hidden px-2 relative z-20 shrink-0">
+            <span id="newsTag" class="z-10 bg-fuchsia-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded mr-2 shrink-0">속보</span>
+            <div class="overflow-hidden w-full">
+                <div id="newsTickerText" class="animate-ticker text-xs font-bold text-cyan-300">
+                    [속보] 시드 100만원 개장! 60초 안에 28x~35x 고점 파동을 연속 포착해 1조원 조기 퇴사에 도전하라!
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 중단 모니터 영역 (버튼을 누르면 트레이딩 차트 / 손을 떼면 가짜 엑셀 보고서) -->
+        <div id="monitorZone" class="relative flex-1 w-full flex flex-col overflow-hidden">
+
+            <!-- A. 주식/코인 단타 트레이딩 화면 (누르고 있을 때 활성화) -->
+            <div id="tradingScreen" class="absolute inset-0 bg-[#090d1a] flex flex-col justify-between p-2.5 sm:p-3 transition-opacity duration-75">
+                <!-- 상단: 종목명 & 계좌 잔고 & 파동 배수 -->
+                <div class="flex justify-between items-start z-10 gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                            <span id="stockTickerName" class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-500/50 text-fuchsia-300 font-black text-xs">
+                                📈 칼퇴기원홀딩스
+                            </span>
+                            <span id="feverBadge" class="hidden px-1.5 py-0.5 bg-amber-400 text-slate-950 text-[10px] font-black rounded animate-bounce shrink-0">🔥 칼익절 1.5X</span>
+                        </div>
+
+                        <div class="flex items-baseline gap-1.5 flex-wrap">
+                            <span id="totalBalanceText" class="text-xl sm:text-2xl font-extrabold text-white font-mono-num tracking-tight">
+                                100만원
+                            </span>
+                            <span id="roiBadge" class="text-[11px] font-black font-mono-num text-emerald-400">
+                                (+0%)
+                            </span>
+                        </div>
+
+                        <!-- 1조 원 퇴사 목표 진행률 게이지 -->
+                        <div class="mt-1 w-full max-w-[220px]">
+                            <div class="flex justify-between text-[9px] font-bold text-slate-400 mb-0.5">
+                                <span>목표: 1조 원 (조기 퇴사)</span>
+                                <span id="goalPercentText" class="text-amber-300 font-mono-num">0.00%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="goalProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 transition-all duration-150"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 우측: 파동형 실시간 레버리지 배율 (1x ~ 35x) & 미실현 평가손익 -->
+                    <div class="text-right shrink-0 bg-slate-950/90 px-2.5 py-1.5 rounded-xl border border-fuchsia-500/40">
+                        <div class="text-[9px] text-slate-400 font-bold">파동 배율 (1x~35x)</div>
+                        <div id="leverageText" class="text-2xl sm:text-3xl font-black text-cyan-400 font-mono-num leading-none my-0.5">
+                            1x
+                        </div>
+                        <div id="unrealizedProfitText" class="text-[11px] font-extrabold text-emerald-400 font-mono-num">
+                            +0원
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 중단: 실시간 파동 레버리지 차트 & 미니 호가창 -->
+                <div class="relative flex-1 mt-2 flex gap-2 overflow-hidden">
+                    <div class="relative flex-1 rounded-2xl bg-slate-950/90 border border-fuchsia-500/30 overflow-hidden">
+                        <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+
+                        <!-- 초기 안내 힌트 -->
+                        <div id="floatingStatus" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-2">
+                            <div id="pumpHint" class="text-center px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-cyan-400/50 backdrop-blur-sm shadow-xl">
+                                <p class="text-xs sm:text-sm font-black text-white">👇 맨 아래 버튼을 <span class="text-fuchsia-400">꾹 눌러 풀매수</span>!</p>
+                                <p class="text-[11px] text-cyan-300 mt-0.5">28x~35x 고점 스파이크에서 손을 떼세요!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 미니 실시간 파동 호가창 -->
+                    <div class="w-24 sm:w-28 rounded-2xl bg-slate-950/90 border border-slate-800/90 p-1.5 flex flex-col justify-between text-[10px] font-mono-num shrink-0">
+                        <div class="text-center text-[9px] font-bold text-slate-400 border-b border-slate-800 pb-0.5">파동 호가창</div>
+                        <div class="space-y-0.5 text-sky-400">
+                            <div class="flex justify-between px-1 bg-sky-950/50 rounded font-bold"><span>35x</span><span>MAX</span></div>
+                            <div class="flex justify-between px-1 bg-sky-950/30 rounded"><span>28x</span><span>고점</span></div>
+                        </div>
+                        <div id="orderbookCurrent" class="my-0.5 py-1 px-1 rounded bg-fuchsia-500/20 border border-fuchsia-500/60 text-center font-black text-fuchsia-300">
+                            1x 대기중
+                        </div>
+                        <div class="space-y-0.5 text-rose-400">
+                            <div class="flex justify-between px-1 bg-rose-950/40 rounded"><span>15x</span><span>보통</span></div>
+                            <div class="flex justify-between px-1 bg-rose-950/30 rounded"><span>3x</span><span>저점</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. 가짜 엑셀 업무 화면 (손을 떼면 즉시 전환되는 위장 화면 - 내 자산 & 수익률 명확 표시) -->
+            <div id="excelScreen" class="hidden absolute inset-0 bg-white text-slate-900 flex flex-col z-20">
+                <!-- 엑셀 상단 타이틀 바 -->
+                <div class="bg-[#107c41] text-white px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
+                    <div class="flex items-center gap-2 font-bold truncate">
+                        <span class="bg-white text-[#107c41] px-1.5 py-0.5 rounded font-black text-[10px]">X</span>
+                        <span class="truncate">2026년_4분기_핵심성과지표.xlsx</span>
+                    </div>
+                    <span class="text-[10px] bg-[#0b5a2f] px-2 py-0.5 rounded font-black shrink-0 border border-emerald-300/40">위장 완료 🛡️</span>
+                </div>
+
+                <!-- 엑셀 수식 입력줄 (fx) - 내 현재 자산을 선명한 에메랄드/골드 배지로 명확하게 표시 -->
+                <div class="bg-slate-100 border-b border-slate-300 px-2.5 py-1.5 flex items-center gap-2 text-xs font-mono-num shrink-0">
+                    <span class="px-1.5 py-0.5 bg-white border border-slate-400 rounded font-black text-slate-800 text-[11px]">D4</span>
+                    <span class="italic font-bold text-[#107c41]">fx</span>
+                    <div class="flex-1 bg-white border border-emerald-500/70 rounded px-2 py-0.5 flex items-center justify-between shadow-inner">
+                        <span class="text-[11px] font-bold text-slate-600 truncate">=현재_평가자산_합계</span>
+                        <span id="excelFormulaAsset" class="text-xs sm:text-sm font-black text-[#0b6e38] tracking-tight">100만원 (+0%)</span>
+                    </div>
+                </div>
+
+                <!-- 엑셀 시트 그리드 테이블 -->
+                <div class="flex-1 overflow-hidden text-[11px] font-mono-num bg-white">
+                    <table class="w-full h-full border-collapse table-fixed">
+                        <thead>
+                            <tr class="bg-slate-200 text-slate-700 border-b border-slate-300 text-[10px]">
+                                <th class="w-7 border-r border-slate-300 py-1"></th>
+                                <th class="border-r border-slate-300 py-1 font-bold">A (항목)</th>
+                                <th class="border-r border-slate-300 py-1 font-bold">B (목표치)</th>
+                                <th class="border-r border-slate-300 py-1 font-bold">C (수익률)</th>
+                                <th class="py-1 font-black text-[#107c41] bg-emerald-100/70">D (실시간 자산)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="bg-slate-100 text-center text-slate-500 border-r border-slate-300">1</td>
+                                <td class="px-1.5 border-r border-slate-200 font-bold truncate">시드머니(원금)</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right">1,000,000</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right text-slate-500">기준가</td>
+                                <td class="px-1.5 text-right text-slate-600 font-bold">100만원</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-slate-100 text-center text-slate-500 border-r border-slate-300">2</td>
+                                <td class="px-1.5 border-r border-slate-200 truncate">조기퇴사 목표액</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right">1조원</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right text-amber-600 font-bold">+99,999,900%</td>
+                                <td id="excelRemainCell" class="px-1.5 text-right text-slate-600 truncate">잔여 9,999억</td>
+                            </tr>
+                            <tr>
+                                <td class="bg-slate-100 text-center text-slate-500 border-r border-slate-300">3</td>
+                                <td class="px-1.5 border-r border-slate-200 truncate">부서 운영 예산</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right">42,500,000</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right text-emerald-700">+100.0%</td>
+                                <td class="px-1.5 text-right text-slate-500">정상집행</td>
+                            </tr>
+                            <!-- 하이라이트된 활성 셀 D4: 현재 평가자산 합계 -->
+                            <tr class="bg-emerald-50/90">
+                                <td class="bg-[#107c41] text-center text-white font-black border-r border-slate-300">4</td>
+                                <td class="px-1.5 border-r border-slate-300 font-black text-slate-900 truncate">현재_평가자산_합계</td>
+                                <td class="px-1.5 border-r border-slate-300 text-right font-bold text-slate-700">실시간반영</td>
+                                <td id="excelRoiCell" class="px-1.5 border-r border-slate-300 text-right font-black text-[#0b6e38]">+0%</td>
+                                <td id="excelAssetCell" class="px-1.5 text-right font-black text-xs sm:text-sm text-[#065f30] bg-amber-200/90 border-2 border-[#107c41] shadow-inner truncate">
+                                    100만원
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="bg-slate-100 text-center text-slate-500 border-r border-slate-300">5</td>
+                                <td class="px-1.5 border-r border-slate-200 truncate text-slate-500">사직서 초안 상태</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right text-slate-500">대기중</td>
+                                <td class="px-1.5 border-r border-slate-200 text-right text-slate-500">-</td>
+                                <td class="px-1.5 text-right text-slate-500">보안유지</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 엑셀 하단 시트 탭 -->
+                <div class="bg-slate-200 border-t border-slate-300 px-2 py-1 flex items-center justify-between text-[10px] text-slate-700 shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="bg-white px-2 py-0.5 rounded-t font-black text-[#107c41] border-t-2 border-[#107c41]">실시간_자산현황</span>
+                        <span class="px-2 py-0.5 text-slate-500">4분기_매출보고</span>
+                    </div>
+                    <span class="font-bold text-[#107c41]">김 부장·박 과장 감시 회피 중...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 최하단 고정 액션 Dock (엄지손가락에 가장 편한 맨 아래 배치) -->
+        <div id="bottomActionDock" class="w-full bg-[#080514] border-t-2 border-fuchsia-500/40 p-2.5 sm:p-3 z-30 shrink-0">
+            <button id="tradeBtn" class="btn-pump w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-cyan-600 text-white font-black text-base sm:text-lg tracking-wide shadow-xl border-2 border-white/30 flex flex-col items-center justify-center cursor-pointer">
+                <span id="tradeBtnMainText" class="drop-shadow">🚀 꾹 눌러 풀매수 (파동 배율 가동)</span>
+                <span id="tradeBtnSubText" class="text-[11px] font-bold text-cyan-100 mt-0.5">손을 떼면 즉시 엑셀 위장 & 수익 확정!</span>
+            </button>
+        </div>
+
+        <!-- ================= 시작 화면 오버레이 ================= -->
+        <div id="startOverlay" class="absolute inset-0 z-50 bg-[#070410]/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-5 text-center overflow-y-auto">
+            <div class="w-full mt-1">
+                <div class="inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-300 text-[11px] font-black mb-1.5">
+                    🌃 60초 극한 단타 서바이벌 · v11
+                </div>
+                <h1 class="font-title text-4xl sm:text-5xl text-white tracking-tight leading-none vice-neon-text">
+                    눈치 단타<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 via-pink-400 to-cyan-400 text-2xl sm:text-3xl">바이스 오피스 60초</span>
+                </h1>
+            </div>
+
+            <!-- 핵심 룰 안내 -->
+            <div class="bg-slate-900/90 border border-fuchsia-500/30 rounded-2xl p-3 text-left text-xs text-slate-300 space-y-1.5 w-full my-2 shadow-xl">
+                <p>💰 <strong class="text-emerald-400">시드 100만 원 → 목표 1조 원:</strong> 60초 내 1조 원 돌파 시 즉시 <strong class="text-amber-300">조기 퇴사(사직서 수리)</strong> 엔딩!</p>
+                <p>📈 <strong class="text-cyan-300">파동 레버리지(1x~35x):</strong> 맨 아래 버튼을 꾹 누르면 배율이 요동칩니다. <strong class="text-white">28x~35x 고점</strong>에서 손을 떼어 익절하세요!</p>
+                <p>👀 <strong class="text-rose-400">김 부장 & 박 과장 감시:</strong> 뒤통수일 땐 안전! 45도 고개를 돌리며 <strong class="text-amber-300">! 경고</strong>가 뜨면 즉시 손을 떼세요! (시말서 3장 = 해고)</p>
+            </div>
+
+            <!-- 명예의 전당 TOP 5 랭킹 보드 -->
+            <div class="w-full bg-slate-950/95 border border-amber-400/40 rounded-2xl p-3 mb-2 shadow-lg">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-black text-amber-300">🏆 오피스 명예의 전당 (TOP 5)</span>
+                    <span class="text-[10px] text-slate-400 font-bold">60초 최고 자산 랭킹</span>
+                </div>
+                <div id="startLeaderboardList" class="space-y-1 text-left text-[11px] font-mono-num">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+
+            <button id="startBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-cyan-500 hover:from-fuchsia-500 hover:to-cyan-400 text-white font-black text-lg shadow-[0_0_25px_rgba(236,72,153,0.6)] active:scale-95 transition cursor-pointer shrink-0">
+                ⚡ 60초 풀매수 작전 시작
+            </button>
+        </div>
+
+        <!-- ================= 게임 종료(퇴사 vs 해고) 결과 오버레이 ================= -->
+        <div id="resultOverlay" class="hidden absolute inset-0 z-50 bg-[#070410]/96 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-5 text-center overflow-y-auto">
+            <div class="w-full">
+                <!-- 도장 배지: 퇴사(사직서 수리) vs 해고(권고사직 통보) -->
+                <div id="endingStampBadge" class="inline-block px-4 py-1 rounded-xl border-2 font-title text-xl sm:text-2xl tracking-wider mb-1">
+                    사직서 수리 · 명예 퇴사
+                </div>
+                <h2 id="resultTitle" class="font-title text-2xl sm:text-3xl text-white">1조 원 달성 조기 퇴사!</h2>
+                <p id="resultSub" class="text-xs text-slate-300 mt-0.5">부장님 책상에 사직서를 던지고 유유히 퇴근했습니다.</p>
+            </div>
+
+            <!-- 신기록 달성 시 이름 입력 폼 -->
+            <div id="newRecordBox" class="hidden w-full bg-gradient-to-r from-amber-500/20 via-fuchsia-500/20 to-cyan-500/20 border-2 border-amber-400 rounded-2xl p-2.5 my-1.5 shadow-[0_0_25px_rgba(251,191,36,0.4)]">
+                <div class="text-xs font-black text-amber-300 mb-1.5">👑 NEW RECORD! 명예의 전당 랭킹 등록</div>
+                <div class="flex gap-1.5">
+                    <input id="playerNameInput" type="text" maxlength="10" placeholder="이름 또는 닉네임 (최대 10자)" class="flex-1 bg-slate-950 border border-amber-400/60 rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-amber-300">
+                    <button id="saveRecordBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer shrink-0">
+                        등록
+                    </button>
+                </div>
+            </div>
+
+            <!-- 결과 요약 카드 -->
+            <div class="w-full bg-slate-900/95 border-2 border-fuchsia-500/40 rounded-2xl p-3 my-1.5 shadow-2xl space-y-2">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+                    <span class="text-[11px] font-bold text-slate-400">최종 평가자산 (시드 100만원)</span>
+                    <span id="resultBalance" class="text-lg sm:text-xl font-black text-emerald-400 font-mono-num">1조 0원</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                    <div class="bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                        <div class="text-[9px] text-slate-400">최종 수익률</div>
+                        <div id="resultRoi" class="font-black text-cyan-300 font-mono-num mt-0.5">+0%</div>
+                    </div>
+                    <div class="bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                        <div class="text-[9px] text-slate-400">최고 파동 배율</div>
+                        <div id="resultMaxLev" class="font-black text-amber-400 font-mono-num mt-0.5">1x</div>
+                    </div>
+                    <div class="bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                        <div class="text-[9px] text-slate-400">플레이 성향</div>
+                        <div id="resultTag" class="font-black text-fuchsia-300 mt-0.5 truncate">칼익절 스캘퍼</div>
+                    </div>
+                </div>
+                <div id="resultReasonBox" class="text-[11px] bg-slate-950/90 px-2.5 py-1.5 rounded-xl border border-slate-800 text-slate-300 font-bold">
+                    ⏱️ 기록 리포트: 60초 생존 완료!
+                </div>
+            </div>
+
+            <!-- 명예의 전당 TOP 5 (결과 화면) -->
+            <div class="w-full bg-slate-950/95 border border-slate-800 rounded-2xl p-2.5 mb-2">
+                <div class="text-[11px] font-black text-amber-300 text-left mb-1">🏆 명예의 전당 TOP 5</div>
+                <div id="resultLeaderboardList" class="space-y-1 text-left text-[11px] font-mono-num">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 하단 공유 & 재도전 버튼 -->
+            <div class="w-full space-y-1.5 shrink-0">
+                <button id="shareBtn" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>📋 단톡방 결과 복사하기</span>
+                </button>
+                <p id="copyToast" class="hidden text-[11px] text-emerald-400 font-bold">✅ 복사 완료! 카카오톡/커뮤니티에 붙여넣기 하세요!</p>
+                <button id="restartBtn" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-sm border border-slate-600 active:scale-95 transition cursor-pointer">
+                    🔄 다시 60초 1조원 도전하기
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 프로시저럴 Web Audio API 사운드 엔진 (외부 음원 파일 없이 실시간 합성)
+         * ============================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+            playTone(freq, type, duration, vol = 0.14, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+            playTick(leverage) {
+                // 배율이 높을수록 팽팽하게 높아지는 심박/틱 사운드
+                const freq = 220 + leverage * 16;
+                this.playTone(freq, 'triangle', 0.055, 0.07);
+            }
+            playWarn() {
+                // 45도 고개 돌림 전조(!) 경고음
+                this.playTone(760, 'sawtooth', 0.09, 0.14, 980);
+            }
+            playProfit(leverage) {
+                // 익절 확정 차임 (고점 스파이크일수록 화려한 화음)
+                const base = leverage >= 28 ? 660 : 523.25;
+                this.playTone(base, 'sine', 0.11, 0.16);
+                setTimeout(() => this.playTone(base * 1.25, 'sine', 0.13, 0.16), 55);
+                if (leverage >= 25) {
+                    setTimeout(() => this.playTone(base * 1.5, 'triangle', 0.2, 0.18), 110);
+                }
+            }
+            playBusted() {
+                // 적발 사이렌
+                this.playTone(580, 'sawtooth', 0.22, 0.2, 240);
+                setTimeout(() => this.playTone(540, 'sawtooth', 0.28, 0.2, 190), 180);
+            }
+            playVictory() {
+                // 1조 원 조기 퇴사 / 60초 완주 팡파르
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, idx) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.18), idx * 100);
+                });
+            }
+            playCountdownUrgent() {
+                this.playTone(880, 'sine', 0.07, 0.1);
+            }
+        }
+        const sfx = new SoundEngine();
+
+        /**
+         * ============================================================================
+         * 2. 상수, 데이터 & 명예의 전당(TOP 5) 관리
+         * ============================================================================
+         */
+        const SEED_MONEY = 1_000_000;          // 시작 시드 100만 원
+        const GOAL_MONEY = 1_000_000_000_000;  // 목표 1조 원 (달성 시 즉시 조기 퇴사)
+        const GAME_DURATION = 60.0;            // 60초 타임어택
+        const LEADERBOARD_KEY = 'vice_office_trader_v11_hof';
+
+        const DEFAULT_LEADERBOARD = [
+            { name: '여의도불나방', balance: 482_000_000_000, status: '퇴사' },
+            { name: '한강뷰예약자', balance: 195_000_000_000, status: '퇴사' },
+            { name: '칼퇴요정대리', balance: 64_000_000_000, status: '퇴사' },
+            { name: '탕비실루팡', balance: 18_000_000_000, status: '퇴사' },
+            { name: '존버는승리한다', balance: 4_500_000_000, status: '해고' }
+        ];
+
+        const MEME_STOCKS = [
+            { name: '📈 칼퇴기원홀딩스', news: '[속보] 칼퇴기원홀딩스, 정시퇴근 법제화 기대감에 상한가 직행!' },
+            { name: '☕ 탕비실맥심', news: '[특징주] 탕비실맥심, 카누 미니 신제품 완판 소식에 외국인 순매수!' },
+            { name: '💳 법카플렉스', news: '[속보] 법카플렉스, 부장님 회식 불참 선언에 영업이익 400% 급증!' },
+            { name: '🧬 월급루팡바이오', news: '[단독] 월급루팡바이오, 화장실 30분 명상 신기술 임상 3상 통과!' },
+            { name: '🚀 사직서엔터테인먼트', news: '[속보] 사직서엔터, 로또 1등 당첨자 사내 출몰 루머에 거래량 폭발!' }
+        ];
+
+        const BOSS_LINES = {
+            kimWarn: ['"어이 김대리, 잠깐 모니터 좀 볼까?"', '"거기 자리에서 무슨 창 띄워놨나?"', '"자네 4분기 지표 정리 다 됐나?"'],
+            kimLook: ['"지금 근무시간에 주식 차트 보는 건가?!"', '"이거 당장 시말서 써서 내 책상에 올려!"', '"눈치도 없이 풀매수를 당기고 있어?!"'],
+            parkWarn: ['"선배님, 저 잠깐 결제 건 여쭤봐도..."', '"어? 지금 화면에 빨간 그래프 뭐예요?"', '"부장님 오시기 전에 확인 좀 할게요~"'],
+            parkLook: ['"헉! 선배님 단타 치시는 거 부장님께 보고드립니다!"', '"근무 태만 현행범으로 딱 걸리셨네요!"', '"이거 인사팀에 바로 넘어가겠는데요?"']
+        };
+
+        function loadLeaderboard() {
+            try {
+                const raw = localStorage.getItem(LEADERBOARD_KEY);
+                if (!raw) return [...DEFAULT_LEADERBOARD];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_LEADERBOARD];
+            } catch (e) {
+                return [...DEFAULT_LEADERBOARD];
+            }
+        }
+
+        function saveLeaderboard(list) {
+            try {
+                localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 5)));
+            } catch (e) {}
+        }
+
+        /**
+         * 한국어 금액 포맷터 (원 -> 만원 / 억원 / 조원)
+         */
+        function formatKRW(amount) {
+            const val = Math.floor(amount);
+            if (val >= 1_000_000_000_000) {
+                const jo = Math.floor(val / 1_000_000_000_000);
+                const eok = Math.floor((val % 1_000_000_000_000) / 100_000_000);
+                return eok > 0 ? `${jo}조 ${eok.toLocaleString()}억원` : `${jo}조 원`;
+            }
+            if (val >= 100_000_000) {
+                const eok = Math.floor(val / 100_000_000);
+                const man = Math.floor((val % 100_000_000) / 10_000);
+                return man > 0 ? `${eok.toLocaleString()}억 ${man.toLocaleString()}만원` : `${eok.toLocaleString()}억원`;
+            }
+            if (val >= 10_000) {
+                const man = Math.floor(val / 10_000);
+                return `${man.toLocaleString()}만원`;
+            }
+            return `${val.toLocaleString()}원`;
+        }
+
+        function formatROI(balance) {
+            const roi = ((balance - SEED_MONEY) / SEED_MONEY) * 100;
+            const sign = roi >= 0 ? '+' : '';
+            if (Math.abs(roi) >= 1000000) {
+                return `${sign}${Math.floor(roi / 10000).toLocaleString()}만%`;
+            }
+            return `${sign}${Math.floor(roi).toLocaleString()}%`;
+        }
+
+        /**
+         * ============================================================================
+         * 3. 게임 상태 및 DOM 참조
+         * ============================================================================
+         */
+        const state = {
+            running: false,
+            holding: false,
+            timeLeft: GAME_DURATION,
+            lastCountdownSec: 10,
+            balance: SEED_MONEY,
+            unrealizedProfit: 0,
+            currentLeverage: 1,
+            maxLeverageHit: 1,
+            peakTradeCount: 0,
+            totalTrades: 0,
+            strikes: 0,
+            feverMultiplier: 1.0,
+            feverTimer: 0,
+            holdElapsed: 0,
+            wavePhase: Math.random() * Math.PI * 2,
+            waveHistory: [],
+            candleHistory: [],
+            stockIndex: 0,
+            lastTickAudioTime: 0,
+            lastDeathReason: '',
+            latestEntryId: null,
+            // 빌런 2인 (김 부장 & 박 과장) 상태 머신: BACK -> TURN_WARN -> LOOKING
+            villains: []
+        };
+
+        const el = {
+            gameWrapper: document.getElementById('gameWrapper'),
+            visualAlertEdge: document.getElementById('visualAlertEdge'),
+            caughtFlashOverlay: document.getElementById('caughtFlashOverlay'),
+            caughtSubText: document.getElementById('caughtSubText'),
+            timerPill: document.getElementById('timerPill'),
+            timerText: document.getElementById('timerText'),
+            hudAssetBadge: document.getElementById('hudAssetBadge'),
+            strike1: document.getElementById('strike1'),
+            strike2: document.getElementById('strike2'),
+            strike3: document.getElementById('strike3'),
+            muteBtn: document.getElementById('muteBtn'),
+            bossCanvas: document.getElementById('bossCanvas'),
+            bossSpeech: document.getElementById('bossSpeech'),
+            bossStatusLabel: document.getElementById('bossStatusLabel'),
+            suspicionPercent: document.getElementById('suspicionPercent'),
+            suspicionBar: document.getElementById('suspicionBar'),
+            newsTickerText: document.getElementById('newsTickerText'),
+            tradingScreen: document.getElementById('tradingScreen'),
+            excelScreen: document.getElementById('excelScreen'),
+            stockTickerName: document.getElementById('stockTickerName'),
+            feverBadge: document.getElementById('feverBadge'),
+            totalBalanceText: document.getElementById('totalBalanceText'),
+            roiBadge: document.getElementById('roiBadge'),
+            goalPercentText: document.getElementById('goalPercentText'),
+            goalProgressBar: document.getElementById('goalProgressBar'),
+            leverageText: document.getElementById('leverageText'),
+            unrealizedProfitText: document.getElementById('unrealizedProfitText'),
+            chartCanvas: document.getElementById('chartCanvas'),
+            floatingStatus: document.getElementById('floatingStatus'),
+            orderbookCurrent: document.getElementById('orderbookCurrent'),
+            excelFormulaAsset: document.getElementById('excelFormulaAsset'),
+            excelAssetCell: document.getElementById('excelAssetCell'),
+            excelRoiCell: document.getElementById('excelRoiCell'),
+            excelRemainCell: document.getElementById('excelRemainCell'),
+            tradeBtn: document.getElementById('tradeBtn'),
+            tradeBtnMainText: document.getElementById('tradeBtnMainText'),
+            tradeBtnSubText: document.getElementById('tradeBtnSubText'),
+            startOverlay: document.getElementById('startOverlay'),
+            startLeaderboardList: document.getElementById('startLeaderboardList'),
+            startBtn: document.getElementById('startBtn'),
+            resultOverlay: document.getElementById('resultOverlay'),
+            endingStampBadge: document.getElementById('endingStampBadge'),
+            resultTitle: document.getElementById('resultTitle'),
+            resultSub: document.getElementById('resultSub'),
+            newRecordBox: document.getElementById('newRecordBox'),
+            playerNameInput: document.getElementById('playerNameInput'),
+            saveRecordBtn: document.getElementById('saveRecordBtn'),
+            resultBalance: document.getElementById('resultBalance'),
+            resultRoi: document.getElementById('resultRoi'),
+            resultMaxLev: document.getElementById('resultMaxLev'),
+            resultTag: document.getElementById('resultTag'),
+            resultReasonBox: document.getElementById('resultReasonBox'),
+            resultLeaderboardList: document.getElementById('resultLeaderboardList'),
+            shareBtn: document.getElementById('shareBtn'),
+            copyToast: document.getElementById('copyToast'),
+            restartBtn: document.getElementById('restartBtn')
+        };
+
+        /**
+         * ============================================================================
+         * 4. 빌런 AI 초기화 & 3단계 고개 돌림(BACK -> TURN_WARN -> LOOKING) 로직
+         * ============================================================================
+         */
+        function initVillains() {
+            state.villains = [
+                {
+                    id: 'kim',
+                    name: '김 부장',
+                    x: 0.32,
+                    y: 0.64,
+                    dir: 1,
+                    baseSpeed: 0.14,
+                    state: 'BACK',       // BACK | TURN_WARN | LOOKING
+                    stateTimer: 2.3,
+                    turnProgress: 0,     // 0 (뒷모습) -> 0.5 (45도 반측면) -> 1 (정면 감시)
+                    coneAngle: 0.52,     // 넓은 시야 부채꼴
+                    walkCycle: 0
+                },
+                {
+                    id: 'park',
+                    name: '박 과장',
+                    x: 0.72,
+                    y: 0.69,
+                    dir: -1,
+                    baseSpeed: 0.19,
+                    state: 'BACK',
+                    stateTimer: 3.6,
+                    turnProgress: 0,
+                    coneAngle: 0.34,     // 좁고 예리한 스나이퍼 시야각
+                    walkCycle: 1.7
+                }
+            ];
+        }
+
+        function updateVillains(dt) {
+            // 후반부(30초 이후)로 갈수록 순찰 속도 및 고개 돌림 템포 상승 (극한 난이도 튜닝)
+            const elapsed = GAME_DURATION - state.timeLeft;
+            const urgencyScale = elapsed > 30 ? 1.28 : 1.0;
+
+            let maxDanger = 0;
+            let activeStatusText = '🚶 뒤통수 순찰 중 (풀매수 가능)';
+            let activeSpeech = null;
+
+            for (const v of state.villains) {
+                v.stateTimer -= dt;
+
+                if (v.state === 'BACK') {
+                    // 뒤통수를 보이며 좌우 순찰
+                    v.turnProgress = Math.max(0, v.turnProgress - dt * 5);
+                    v.walkCycle += dt * 7.5 * urgencyScale;
+                    v.x += v.dir * v.baseSpeed * urgencyScale * dt;
+
+                    if (v.x < 0.16) { v.x = 0.16; v.dir = 1; }
+                    if (v.x > 0.84) { v.x = 0.84; v.dir = -1; }
+
+                    // 가끔 방향 전환 페인트
+                    if (Math.random() < dt * 0.25) {
+                        v.dir *= -1;
+                    }
+
+                    const dangerEstimate = Math.max(0, Math.min(45, (1 - v.stateTimer / 3.0) * 45));
+                    if (dangerEstimate > maxDanger) maxDanger = dangerEstimate;
+
+                    if (v.stateTimer <= 0) {
+                        v.state = 'TURN_WARN';
+                        v.stateTimer = 0.42; // 0.42초 45도 반측면 전조(!)
+                        sfx.playWarn();
+                        const lines = v.id === 'kim' ? BOSS_LINES.kimWarn : BOSS_LINES.parkWarn;
+                        activeSpeech = lines[Math.floor(Math.random() * lines.length)];
+                    }
+                } else if (v.state === 'TURN_WARN') {
+                    // 45도 반측면 전조 상태
+                    v.turnProgress = Math.min(0.55, v.turnProgress + dt * 3.5);
+                    maxDanger = Math.max(maxDanger, 82);
+                    activeStatusText = `⚠️ ${v.name} 고개 돌리는 중! 손 떼세요!`;
+
+                    if (v.stateTimer <= 0) {
+                        v.state = 'LOOKING';
+                        v.stateTimer = (v.id === 'kim' ? 1.25 : 1.05) / (elapsed > 35 ? 1.1 : 1.0);
+                        const lines = v.id === 'kim' ? BOSS_LINES.kimLook : BOSS_LINES.parkLook;
+                        activeSpeech = lines[Math.floor(Math.random() * lines.length)];
+                    }
+                } else if (v.state === 'LOOKING') {
+                    // 정면 감시 & 붉은 시야 부채꼴 투사
+                    v.turnProgress = Math.min(1.0, v.turnProgress + dt * 6.5);
+                    maxDanger = 100;
+                    activeStatusText = `🚨 ${v.name} 정면 감시 중! 절대 움직이지 마!`;
+
+                    // 플레이어가 매수 버튼을 누르고 있으면 즉시 적발
+                    if (state.holding) {
+                        triggerCaught(v);
+                        return;
+                    }
+
+                    if (v.stateTimer <= 0) {
+                        v.state = 'BACK';
+                        // 두 빌런이 완전히 겹치지 않도록 쿨타임 분산
+                        const baseCooldown = v.id === 'kim' ? (1.7 + Math.random() * 1.4) : (2.1 + Math.random() * 1.6);
+                        v.stateTimer = baseCooldown / urgencyScale;
+                        v.dir = Math.random() < 0.5 ? -1 : 1;
+                    }
+                }
+            }
+
+            // UI 눈치 게이지 및 경고 테두리 업데이트
+            el.suspicionBar.style.width = `${Math.round(maxDanger)}%`;
+            el.suspicionPercent.textContent = `${Math.round(maxDanger)}%`;
+            el.bossStatusLabel.textContent = activeStatusText;
+
+            if (maxDanger >= 80) {
+                el.bossStatusLabel.className = 'text-rose-400 font-black animate-pulse';
+                el.visualAlertEdge.classList.add('danger-edge');
+                el.visualAlertEdge.style.opacity = '1';
+            } else {
+                el.bossStatusLabel.className = 'text-cyan-300';
+                el.visualAlertEdge.classList.remove('danger-edge');
+                el.visualAlertEdge.style.opacity = '0';
+            }
+
+            if (activeSpeech) {
+                el.bossSpeech.textContent = activeSpeech;
+                el.bossSpeech.style.opacity = '1';
+            } else if (maxDanger < 75) {
+                el.bossSpeech.style.opacity = '0';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. 반실사(Semi-Realistic) 2인 빌런 & 바이스 시티 오피스 캔버스 렌더링
+         * ============================================================================
+         */
+        function drawOfficeScene() {
+            const canvas = el.bossCanvas;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+                canvas.width = Math.floor(rect.width * dpr);
+                canvas.height = Math.floor(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const vw = rect.width;
+            const vh = rect.height;
+
+            // 1. 밤의 서울 야경 스카이라인 & 바이스 시티 네온 배경
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, vh);
+            bgGrad.addColorStop(0, '#090618');
+            bgGrad.addColorStop(0.55, '#130b2e');
+            bgGrad.addColorStop(1, '#1e1038');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, vw, vh);
+
+            // 통유리창 블라인드 너머 서울 빌딩 실루엣
+            ctx.fillStyle = '#070512';
+            const buildings = [
+                { x: 0.04, w: 0.11, h: 0.58 },
+                { x: 0.17, w: 0.09, h: 0.72 },
+                { x: 0.29, w: 0.13, h: 0.50 },
+                { x: 0.56, w: 0.12, h: 0.68 },
+                { x: 0.71, w: 0.10, h: 0.54 },
+                { x: 0.84, w: 0.13, h: 0.75 }
+            ];
+            buildings.forEach((b, idx) => {
+                const bx = b.x * vw;
+                const bw = b.w * vw;
+                const bh = b.h * vh;
+                const by = vh * 0.76 - bh;
+                ctx.fillRect(bx, by, bw, bh);
+                // 빌딩 야경 불빛
+                ctx.fillStyle = idx % 2 === 0 ? 'rgba(34, 211, 238, 0.25)' : 'rgba(236, 72, 153, 0.25)';
+                for (let wy = by + 8; wy < vh * 0.72; wy += 11) {
+                    ctx.fillRect(bx + 5, wy, bw - 10, 2);
+                }
+                ctx.fillStyle = '#070512';
+            });
+
+            // 2. 천장 조명 빔 (Volumetric Light Beams)
+            [0.28, 0.72].forEach(lx => {
+                const beamGrad = ctx.createRadialGradient(vw * lx, 0, 6, vw * lx, vh * 0.35, vw * 0.36);
+                beamGrad.addColorStop(0, 'rgba(236, 72, 153, 0.16)');
+                beamGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.07)');
+                beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = beamGrad;
+                ctx.fillRect(0, 0, vw, vh);
+            });
+
+            // 3. 사무실 유리 파티션 상단 프레임
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.fillRect(0, vh * 0.74, vw, vh * 0.26);
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, vh * 0.74);
+            ctx.lineTo(vw, vh * 0.74);
+            ctx.stroke();
+
+            // 4. 빌런 2인 렌더링 (김 부장 & 박 과장)
+            for (const v of state.villains) {
+                drawSemiRealisticVillain(ctx, v, vw, vh);
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * 반실사(Semi-Realistic) 인물 렌더링:
+         * - turnProgress: 0 (뒷모습 BACK) -> 0.5 (45도 반측면 TURN_WARN) -> 1.0 (정면 LOOKING)
+         */
+        function drawSemiRealisticVillain(ctx, v, vw, vh) {
+            const cx = v.x * vw;
+            const walkBob = v.state === 'BACK' ? Math.sin(v.walkCycle) * 2.5 : 0;
+            const cy = v.y * vh + walkBob;
+            const scale = v.id === 'kim' ? 1.04 : 0.96;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            // A. 시야 부채꼴 (LOOKING 또는 TURN_WARN 시 투사)
+            if (v.state === 'LOOKING' || v.state === 'TURN_WARN') {
+                const isLooking = v.state === 'LOOKING';
+                const coneLen = vh * 0.65;
+                const spread = v.coneAngle * (isLooking ? 1.0 : 0.55);
+                const coneGrad = ctx.createLinearGradient(0, -28, 0, coneLen);
+                if (isLooking) {
+                    coneGrad.addColorStop(0, 'rgba(244, 63, 94, 0.68)');
+                    coneGrad.addColorStop(1, 'rgba(244, 63, 94, 0.02)');
+                } else {
+                    coneGrad.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+                    coneGrad.addColorStop(1, 'rgba(251, 191, 36, 0.0)');
+                }
+                ctx.fillStyle = coneGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, -26);
+                ctx.lineTo(-Math.tan(spread) * coneLen, coneLen);
+                ctx.lineTo(Math.tan(spread) * coneLen, coneLen);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // B. 어깨 및 정장 상반신 (해부학적 베지어 곡선 + 림라이트)
+            const shoulderW = v.id === 'kim' ? 44 : 39;
+            const suitColor1 = v.id === 'kim' ? '#1e293b' : '#172554';
+            const suitColor2 = v.id === 'kim' ? '#0f172a' : '#0f172a';
+            const suitGrad = ctx.createLinearGradient(-shoulderW, -10, shoulderW, 45);
+            suitGrad.addColorStop(0, suitColor1);
+            suitGrad.addColorStop(1, suitColor2);
+
+            ctx.fillStyle = suitGrad;
+            ctx.strokeStyle = v.state === 'LOOKING' ? 'rgba(244, 63, 94, 0.8)' : 'rgba(34, 211, 238, 0.45)';
+            ctx.lineWidth = 1.6;
+
+            ctx.beginPath();
+            ctx.moveTo(-shoulderW, 42);
+            ctx.bezierCurveTo(-shoulderW - 2, 10, -24, -4, -11, -8);
+            ctx.lineTo(11, -8);
+            ctx.bezierCurveTo(24, -4, shoulderW + 2, 10, shoulderW, 42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 정면/반측면일 때 셔츠 V존과 넥타이 묘사
+            if (v.turnProgress > 0.35) {
+                const shiftX = (1 - v.turnProgress) * (v.dir * 10);
+                ctx.fillStyle = '#f1f5f9';
+                ctx.beginPath();
+                ctx.moveTo(-9 + shiftX, -6);
+                ctx.lineTo(9 + shiftX, -6);
+                ctx.lineTo(shiftX, 24);
+                ctx.closePath();
+                ctx.fill();
+
+                // 넥타이
+                ctx.fillStyle = v.id === 'kim' ? '#be123c' : '#0284c7';
+                ctx.beginPath();
+                ctx.moveTo(-3 + shiftX, -4);
+                ctx.lineTo(3 + shiftX, -4);
+                ctx.lineTo(4 + shiftX, 22);
+                ctx.lineTo(shiftX, 28);
+                ctx.lineTo(-4 + shiftX, 22);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                // 뒷모습(BACK)일 때 정장 등판 중심선과 뒷짐 진 팔/서류 디테일
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(0, -6);
+                ctx.lineTo(0, 38);
+                ctx.stroke();
+            }
+
+            // C. 목 음영
+            ctx.fillStyle = '#d49b78';
+            ctx.fillRect(-8, -16, 16, 11);
+
+            // D. 두상 (입체 피부 그라데이션)
+            const headGrad = ctx.createRadialGradient(-5, -36, 4, 0, -32, 24);
+            headGrad.addColorStop(0, '#f3c1a0');
+            headGrad.addColorStop(0.7, '#dfa07a');
+            headGrad.addColorStop(1, '#b87654');
+            ctx.fillStyle = headGrad;
+
+            ctx.beginPath();
+            ctx.ellipse(0, -32, 18, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // E. 뒤통수(BACK) vs 45도 반측면(TURN_WARN) vs 정면(LOOKING) 분기 렌더링
+            if (v.turnProgress < 0.35) {
+                // [뒷모습 BACK] 풍성한 뒤통수 머리카락 & 가르마/투블럭 결
+                ctx.fillStyle = v.id === 'kim' ? '#1e293b' : '#0f172a';
+                ctx.beginPath();
+                ctx.ellipse(0, -33, 19, 23, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 머리카락 엔젤링 하이라이트
+                ctx.strokeStyle = v.id === 'kim' ? 'rgba(203, 213, 225, 0.45)' : 'rgba(56, 189, 248, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, -36, 13, Math.PI * 1.15, Math.PI * 1.85);
+                ctx.stroke();
+
+                if (v.id === 'kim') {
+                    // 김 부장 2:8 가르마 흰머리 결
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -52);
+                    ctx.lineTo(-4, -36);
+                    ctx.stroke();
+                }
+            } else {
+                // [반측면 45도 또는 정면 얼굴]
+                const lookOffset = (1 - v.turnProgress) * (v.dir * 8);
+
+                // 앞머리 헤어스타일
+                ctx.fillStyle = v.id === 'kim' ? '#1e293b' : '#090d16';
+                ctx.beginPath();
+                ctx.ellipse(0, -45, 19, 11, 0, Math.PI, Math.PI * 2);
+                ctx.fill();
+                if (v.id === 'kim') {
+                    // 김 부장 2:8 가르마
+                    ctx.fillRect(-18, -46, 14, 6);
+                    ctx.fillRect(2, -46, 16, 5);
+                } else {
+                    // 박 과장 포마드 올백
+                    ctx.beginPath();
+                    ctx.moveTo(-17, -42);
+                    ctx.quadraticCurveTo(0, -58, 17, -42);
+                    ctx.fill();
+                }
+
+                // 매서운 눈썹 & 눈빛
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.4;
+                // 왼쪽 눈썹 (찌푸림)
+                ctx.beginPath();
+                ctx.moveTo(-12 + lookOffset, -36);
+                ctx.lineTo(-3 + lookOffset, -33);
+                ctx.stroke();
+                // 오른쪽 눈썹
+                ctx.beginPath();
+                ctx.moveTo(12 + lookOffset, -36);
+                ctx.lineTo(3 + lookOffset, -33);
+                ctx.stroke();
+
+                // 흰자 & 붉게 번뜩이는 동공
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-11 + lookOffset, -32, 7, 3.5);
+                ctx.fillRect(4 + lookOffset, -32, 7, 3.5);
+
+                ctx.fillStyle = v.state === 'LOOKING' ? '#ef4444' : '#0f172a';
+                ctx.fillRect(-8 + lookOffset, -32, 3, 3.5);
+                ctx.fillRect(6 + lookOffset, -32, 3, 3.5);
+
+                // 김 부장 반무테 안경 & 렌즈 플레어
+                if (v.id === 'kim') {
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1.4;
+                    ctx.strokeRect(-12.5 + lookOffset, -33.5, 9.5, 6);
+                    ctx.strokeRect(3 + lookOffset, -33.5, 9.5, 6);
+                    if (v.state === 'LOOKING') {
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                        ctx.fillRect(-11 + lookOffset, -33, 4, 2);
+                        ctx.fillRect(4.5 + lookOffset, -33, 4, 2);
+                    }
+                    // 팔자주름
+                    ctx.strokeStyle = 'rgba(120, 63, 42, 0.55)';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(-6 + lookOffset, -25);
+                    ctx.lineTo(-9 + lookOffset, -19);
+                    ctx.moveTo(6 + lookOffset, -25);
+                    ctx.lineTo(9 + lookOffset, -19);
+                    ctx.stroke();
+                }
+
+                // 굳게 다문 입매
+                ctx.strokeStyle = '#7c2d12';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(-5 + lookOffset, -18);
+                ctx.lineTo(5 + lookOffset, -18);
+                ctx.stroke();
+            }
+
+            // F. 이름표 & 느낌표(!) 전조 아이콘
+            ctx.font = '900 10px "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = v.state === 'LOOKING' ? '#fb7185' : '#cbd5e1';
+            ctx.fillText(v.name, 0, -58);
+
+            if (v.state === 'TURN_WARN' || v.state === 'LOOKING') {
+                ctx.font = '900 22px "Black Han Sans", sans-serif';
+                ctx.fillStyle = v.state === 'LOOKING' ? '#f43f5e' : '#facc15';
+                ctx.fillText(v.state === 'LOOKING' ? '👁️!' : '!', 0, -72);
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 6. 파동형 변동 레버리지(1x ~ 35x) & 트레이딩 차트 렌더링
+         * ============================================================================
+         */
+        function updateTrading(dt) {
+            if (state.feverTimer > 0) {
+                state.feverTimer -= dt;
+                if (state.feverTimer <= 0) {
+                    state.feverMultiplier = 1.0;
+                    el.feverBadge.classList.add('hidden');
+                }
+            }
+
+            if (!state.holding) return;
+
+            state.holdElapsed += dt;
+            state.wavePhase += dt * 7.4;
+
+            // 복합 사인파 + 고점 스파이크 노이즈로 1x ~ 35x 사이를 역동적으로 요동치게 설계
+            const primaryWave = Math.sin(state.wavePhase);
+            const secondaryWave = Math.sin(state.wavePhase * 2.35 + 1.1) * 0.45;
+            const spikeBoost = Math.pow(Math.max(0, Math.sin(state.wavePhase * 0.85)), 3) * 0.65;
+            const normalized = Math.max(0, Math.min(1, (primaryWave + secondaryWave + 1.35) / 2.8 + spikeBoost * 0.35));
+
+            const rawLev = Math.round(1 + normalized * 34);
+            state.currentLeverage = Math.max(1, Math.min(35, rawLev));
+            if (state.currentLeverage > state.maxLeverageHit) {
+                state.maxLeverageHit = state.currentLeverage;
+            }
+
+            // 극한 난이도 밸런스: 60초 안에 1조 원(1,000,000배)을 달성하려면 28x~35x 고점 파동을 반복 포착해야 함
+            const peakBonus = state.currentLeverage >= 28 ? 1.55 : (state.currentLeverage >= 20 ? 1.0 : 0.42);
+            const growthRate = (0.28 + Math.pow(state.currentLeverage / 35, 2.05) * 2.45) * peakBonus * state.feverMultiplier;
+            const totalAfterHold = state.balance * Math.exp(growthRate * state.holdElapsed);
+            state.unrealizedProfit = Math.max(0, totalAfterHold - state.balance);
+
+            // 파동 히스토리 기록
+            state.waveHistory.push(state.currentLeverage);
+            if (state.waveHistory.length > 65) state.waveHistory.shift();
+
+            // 주기적 틱 사운드
+            const now = performance.now();
+            if (now - state.lastTickAudioTime > 110) {
+                sfx.playTick(state.currentLeverage);
+                state.lastTickAudioTime = now;
+            }
+
+            // UI 수치 갱신
+            el.leverageText.textContent = `${state.currentLeverage}x`;
+            if (state.currentLeverage >= 28) {
+                el.leverageText.className = 'text-2xl sm:text-3xl font-black text-amber-300 font-mono-num leading-none my-0.5 animate-pulse';
+                el.orderbookCurrent.textContent = `${state.currentLeverage}x 🔥피크!`;
+                el.orderbookCurrent.className = 'my-0.5 py-1 px-1 rounded bg-amber-400/30 border border-amber-300 text-center font-black text-amber-200';
+            } else {
+                el.leverageText.className = 'text-2xl sm:text-3xl font-black text-cyan-400 font-mono-num leading-none my-0.5';
+                el.orderbookCurrent.textContent = `${state.currentLeverage}x 진행중`;
+                el.orderbookCurrent.className = 'my-0.5 py-1 px-1 rounded bg-fuchsia-500/20 border border-fuchsia-500/60 text-center font-black text-fuchsia-300';
+            }
+
+            el.unrealizedProfitText.textContent = `+${formatKRW(state.unrealizedProfit)}`;
+
+            // 1조 원 조기 달성 체크 (누르는 도중에도 1조 돌파 시 즉시 사직서 수리!)
+            if (state.balance + state.unrealizedProfit >= GOAL_MONEY) {
+                state.balance = GOAL_MONEY;
+                state.unrealizedProfit = 0;
+                sfx.playVictory();
+                endGame('RESIGN_EARLY');
+            }
+        }
+
+        function drawWaveChart() {
+            const canvas = el.chartCanvas;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+                canvas.width = Math.floor(rect.width * dpr);
+                canvas.height = Math.floor(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const vw = rect.width;
+            const vh = rect.height;
+
+            ctx.clearRect(0, 0, vw, vh);
+
+            // 배경 그리드 & 28x 고점 스파이크 존 가이드라인
+            const highZoneY = vh * (1 - 28 / 36);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+            ctx.fillRect(0, 0, vw, highZoneY);
+
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(0, highZoneY);
+            ctx.lineTo(vw, highZoneY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+            ctx.fillText('28x~35x 고점 익절 구간', 8, highZoneY - 4);
+
+            // 실시간 파동 웨이브 곡선
+            const pts = state.waveHistory;
+            if (pts.length > 1) {
+                const stepX = vw / 64;
+                const grad = ctx.createLinearGradient(0, vh, 0, 0);
+                grad.addColorStop(0, '#22d3ee');
+                grad.addColorStop(0.65, '#ec4899');
+                grad.addColorStop(1, '#facc15');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                pts.forEach((lev, i) => {
+                    const px = i * stepX;
+                    const py = vh - (lev / 36) * (vh - 14) - 7;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // 끝점 글로우 원
+                const lastLev = pts[pts.length - 1];
+                const lx = (pts.length - 1) * stepX;
+                const ly = vh - (lastLev / 36) * (vh - 14) - 7;
+                ctx.fillStyle = lastLev >= 28 ? '#facc15' : '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 7. 플레이어 입력 핸들러 (꾹 눌러 풀매수 / 떼면 엑셀 위장)
+         * ============================================================================
+         */
+        function startHolding(e) {
+            if (e && e.cancelable) e.preventDefault();
+            if (!state.running || state.holding) return;
+
+            sfx.init();
+
+            // 이미 빌런이 정면 감시(LOOKING) 중일 때 누르면 즉시 적발
+            const activeLooker = state.villains.find(v => v.state === 'LOOKING');
+            if (activeLooker) {
+                triggerCaught(activeLooker);
+                return;
+            }
+
+            state.holding = true;
+            state.holdElapsed = 0;
+            state.unrealizedProfit = 0;
+            state.waveHistory = [1];
+
+            // 종목 로테이션
+            state.stockIndex = (state.stockIndex + 1) % MEME_STOCKS.length;
+            const stock = MEME_STOCKS[state.stockIndex];
+            el.stockTickerName.textContent = stock.name;
+            el.newsTickerText.textContent = stock.news;
+
+            // 화면 전환: 엑셀 숨기고 트레이딩 차트 노출
+            el.excelScreen.classList.add('hidden');
+            el.floatingStatus.classList.add('hidden');
+            el.tradeBtn.classList.add('holding');
+            el.tradeBtnMainText.textContent = '🔥 풀매수 가동 중! 고점에서 손 떼세요!';
+            el.tradeBtnSubText.textContent = '김 부장·박 과장 고개 돌리기 직전에 엑셀 위장!';
+        }
+
+        function stopHolding(e) {
+            if (e && e.cancelable) e.preventDefault();
+            if (!state.running || !state.holding) return;
+
+            state.holding = false;
+            el.tradeBtn.classList.remove('holding');
+
+            // 수익 확정 정산
+            if (state.unrealizedProfit > 0) {
+                state.balance += state.unrealizedProfit;
+                state.totalTrades += 1;
+                if (state.currentLeverage >= 28) {
+                    state.peakTradeCount += 1;
+                    // 아슬아슬/고점 익절 피버 보너스
+                    state.feverMultiplier = 1.35;
+                    state.feverTimer = 4.0;
+                    el.feverBadge.classList.remove('hidden');
+                }
+                sfx.playProfit(state.currentLeverage);
+            }
+
+            state.unrealizedProfit = 0;
+            state.currentLeverage = 1;
+            el.leverageText.textContent = '1x';
+            el.unrealizedProfitText.textContent = '+0원';
+            el.orderbookCurrent.textContent = '1x 위장중';
+
+            syncBalanceUI();
+
+            // 1조 원 달성 체크
+            if (state.balance >= GOAL_MONEY) {
+                state.balance = GOAL_MONEY;
+                syncBalanceUI();
+                sfx.playVictory();
+                endGame('RESIGN_EARLY');
+                return;
+            }
+
+            // 즉시 가짜 엑셀 보고서 화면으로 위장 전환
+            el.excelScreen.classList.remove('hidden');
+            el.tradeBtnMainText.textContent = '🚀 꾹 눌러 풀매수 (파동 배율 가동)';
+            el.tradeBtnSubText.textContent = '손을 떼면 즉시 엑셀 위장 & 수익 확정!';
+        }
+
+        function triggerCaught(villain) {
+            state.holding = false;
+            state.unrealizedProfit = 0;
+            state.currentLeverage = 1;
+            state.strikes += 1;
+
+            sfx.playBusted();
+
+            // 화면 흔들림 & 시말서 스탬프 연출
+            el.gameWrapper.classList.remove('animate-shake');
+            void el.gameWrapper.offsetWidth;
+            el.gameWrapper.classList.add('animate-shake');
+
+            el.caughtSubText.textContent = `${villain.name}에게 현행범 적발! (시말서 ${state.strikes}/3장)`;
+            el.caughtFlashOverlay.classList.remove('hidden');
+
+            // 시말서 아이콘 활성화
+            if (state.strikes >= 1) el.strike1.className = 'text-xs scale-125 drop-shadow-[0_0_6px_#f43f5e]';
+            if (state.strikes >= 2) el.strike2.className = 'text-xs scale-125 drop-shadow-[0_0_6px_#f43f5e]';
+            if (state.strikes >= 3) el.strike3.className = 'text-xs scale-125 drop-shadow-[0_0_6px_#f43f5e]';
+
+            // 적발된 빌런을 즉시 뒤돌려 세워 연속 적발 방지
+            villain.state = 'BACK';
+            villain.stateTimer = 2.4;
+            villain.turnProgress = 0;
+
+            el.tradeBtn.classList.remove('holding');
+            el.excelScreen.classList.remove('hidden');
+            el.tradeBtnMainText.textContent = '🚀 꾹 눌러 풀매수 (파동 배율 가동)';
+            el.tradeBtnSubText.textContent = '손을 떼면 즉시 엑셀 위장 & 수익 확정!';
+
+            setTimeout(() => {
+                el.caughtFlashOverlay.classList.add('hidden');
+            }, 950);
+
+            if (state.strikes >= 3) {
+                state.lastDeathReason = `${villain.name}에게 3회 적발되어 시말서 누적으로 권고사직 처리되었습니다.`;
+                setTimeout(() => endGame('FIRED'), 750);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 8. 자산 UI 동기화 (트레이딩 헤더 + 상단 HUD + 가짜 엑셀 D4 셀/수식줄)
+         * ============================================================================
+         */
+        function syncBalanceUI() {
+            const formatted = formatKRW(state.balance);
+            const roiStr = `(${formatROI(state.balance)})`;
+            const pct = Math.min(100, (state.balance / GOAL_MONEY) * 100);
+
+            el.totalBalanceText.textContent = formatted;
+            el.hudAssetBadge.textContent = formatted;
+            el.roiBadge.textContent = roiStr;
+            el.goalPercentText.textContent = `${pct < 0.01 && pct > 0 ? pct.toFixed(4) : pct.toFixed(2)}%`;
+            el.goalProgressBar.style.width = `${Math.max(1, pct)}%`;
+
+            // 엑셀 위장 화면에서도 내 자산이 명확하게 보이도록 수식줄(fx) & D4 셀 동시 갱신
+            el.excelFormulaAsset.textContent = `${formatted} ${roiStr}`;
+            el.excelAssetCell.textContent = formatted;
+            el.excelRoiCell.textContent = formatROI(state.balance);
+
+            const remain = Math.max(0, GOAL_MONEY - state.balance);
+            el.excelRemainCell.textContent = remain === 0 ? '목표달성!' : `잔여 ${formatKRW(remain)}`;
+        }
+
+        /**
+         * ============================================================================
+         * 9. 메인 게임 루프 & 시작 / 종료(퇴사 vs 해고) / 명예의 전당 등록
+         * ============================================================================
+         */
+        let lastFrameTime = 0;
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            if (state.running) {
+                state.timeLeft = Math.max(0, state.timeLeft - dt);
+                el.timerText.textContent = `${state.timeLeft.toFixed(1)}s`;
+
+                // 마지막 10초 긴박 카운트다운
+                if (state.timeLeft <= 10.0) {
+                    el.timerPill.className = 'flex items-center gap-1 bg-rose-950/95 px-2.5 py-1 rounded-full border border-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.7)] animate-pulse';
+                    el.timerText.className = 'text-sm sm:text-base font-black text-rose-300 font-mono-num';
+                    const ceilSec = Math.ceil(state.timeLeft);
+                    if (ceilSec < state.lastCountdownSec && ceilSec > 0) {
+                        state.lastCountdownSec = ceilSec;
+                        sfx.playCountdownUrgent();
+                    }
+                }
+
+                updateVillains(dt);
+                updateTrading(dt);
+
+                if (state.timeLeft <= 0 && state.running) {
+                    if (state.holding) {
+                        state.balance += state.unrealizedProfit;
+                        state.unrealizedProfit = 0;
+                        state.holding = false;
+                        syncBalanceUI();
+                    }
+                    sfx.playVictory();
+                    endGame('RESIGN_TIMEUP');
+                }
+            }
+
+            drawOfficeScene();
+            drawWaveChart();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            sfx.init();
+            state.running = true;
+            state.holding = false;
+            state.timeLeft = GAME_DURATION;
+            state.lastCountdownSec = 10;
+            state.balance = SEED_MONEY;
+            state.unrealizedProfit = 0;
+            state.currentLeverage = 1;
+            state.maxLeverageHit = 1;
+            state.peakTradeCount = 0;
+            state.totalTrades = 0;
+            state.strikes = 0;
+            state.feverMultiplier = 1.0;
+            state.feverTimer = 0;
+            state.waveHistory = [];
+            state.latestEntryId = null;
+
+            el.timerPill.className = 'flex items-center gap-1 bg-slate-950/90 px-2.5 py-1 rounded-full border border-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.3)]';
+            el.timerText.className = 'text-sm sm:text-base font-black text-white font-mono-num';
+            el.strike1.className = 'text-xs text-slate-600 transition-all';
+            el.strike2.className = 'text-xs text-slate-600 transition-all';
+            el.strike3.className = 'text-xs text-slate-600 transition-all';
+            el.feverBadge.classList.add('hidden');
+            el.excelScreen.classList.add('hidden');
+            el.floatingStatus.classList.remove('hidden');
+            el.startOverlay.classList.add('hidden');
+            el.resultOverlay.classList.add('hidden');
+
+            initVillains();
+            syncBalanceUI();
+        }
+
+        function endGame(type) {
+            state.running = false;
+            state.holding = false;
+            el.tradeBtn.classList.remove('holding');
+            el.visualAlertEdge.style.opacity = '0';
+
+            const isResign = type === 'RESIGN_EARLY' || type === 'RESIGN_TIMEUP';
+            const statusLabel = isResign ? '퇴사' : '해고';
+
+            if (type === 'RESIGN_EARLY') {
+                el.endingStampBadge.textContent = '사직서 수리 · 1조원 조기 퇴사';
+                el.endingStampBadge.className = 'inline-block px-4 py-1 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-amber-300 font-title text-xl sm:text-2xl tracking-wider mb-1';
+                el.resultTitle.textContent = '전설의 1조 원 달성 퇴사!';
+                el.resultSub.textContent = `남은 시간 ${state.timeLeft.toFixed(1)}초를 남기고 사직서를 투척했습니다!`;
+                el.resultReasonBox.textContent = `🏆 기록 리포트: 시드 100만 원 → 1조 원 조기 달성! (고점 스파이크 ${state.peakTradeCount}회 적중)`;
+            } else if (type === 'RESIGN_TIMEUP') {
+                el.endingStampBadge.textContent = '사직서 수리 · 명예로운 퇴사';
+                el.endingStampBadge.className = 'inline-block px-4 py-1 rounded-xl border-2 border-emerald-400 bg-emerald-400/20 text-emerald-300 font-title text-xl sm:text-2xl tracking-wider mb-1';
+                el.resultTitle.textContent = '60초 완주! 퇴직금 챙겨 퇴사!';
+                el.resultSub.textContent = '김 부장과 박 과장의 감시를 뚫고 무사히 장을 마감했습니다.';
+                el.resultReasonBox.textContent = `⏱️ 기록 리포트: 60.0초 생존 완료! 총 ${state.totalTrades}회 익절 (고점 적중 ${state.peakTradeCount}회)`;
+            } else {
+                el.endingStampBadge.textContent = '권고사직 · 즉시 해고 통보';
+                el.endingStampBadge.className = 'inline-block px-4 py-1 rounded-xl border-2 border-rose-500 bg-rose-500/20 text-rose-400 font-title text-xl sm:text-2xl tracking-wider mb-1';
+                el.resultTitle.textContent = '시말서 3장 누적 해고!';
+                el.resultSub.textContent = '단타 치다 딱 걸려서 짐 싸서 사무실을 나갑니다...';
+                el.resultReasonBox.textContent = `🚨 패인 리포트: ${state.lastDeathReason}`;
+            }
+
+            el.resultBalance.textContent = formatKRW(state.balance);
+            el.resultRoi.textContent = formatROI(state.balance);
+            el.resultMaxLev.textContent = `${state.maxLeverageHit}x`;
+
+            // 플레이 성향 태그
+            let styleTag = '신중한 눈치백단';
+            if (state.balance >= GOAL_MONEY) styleTag = '여의도 1조 전설';
+            else if (state.peakTradeCount >= 3) styleTag = '고점 스나이퍼';
+            else if (state.maxLeverageHit >= 30) styleTag = '야수의 풀배수';
+            else if (!isResign) styleTag = '시말서 수집가';
+            el.resultTag.textContent = styleTag;
+
+            // 명예의 전당(TOP 5) 진입 여부 판정
+            const board = loadLeaderboard();
+            const qualifies = board.length < 5 || state.balance > board[board.length - 1].balance;
+            const entryId = Date.now();
+            state.latestEntryId = entryId;
+
+            if (qualifies) {
+                board.push({ id: entryId, name: '익명의 직장인', balance: state.balance, status: statusLabel });
+                board.sort((a, b) => b.balance - a.balance);
+                saveLeaderboard(board);
+                el.newRecordBox.classList.remove('hidden');
+                el.playerNameInput.value = '';
+            } else {
+                el.newRecordBox.classList.add('hidden');
+            }
+
+            renderLeaderboard(el.resultLeaderboardList, entryId);
+            el.copyToast.classList.add('hidden');
+            el.resultOverlay.classList.remove('hidden');
+        }
+
+        function renderLeaderboard(container, highlightId = null) {
+            const board = loadLeaderboard();
+            const medals = ['🥇', '🥈', '🥉', '4위', '5위'];
+            container.innerHTML = board.slice(0, 5).map((item, idx) => {
+                const isHighlight = highlightId && item.id === highlightId;
+                const badgeClass = item.status === '퇴사'
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                return `
+                    <div class="flex items-center justify-between px-2 py-1 rounded-lg ${isHighlight ? 'bg-amber-400/20 border border-amber-400' : 'bg-slate-900/80'}">
+                        <div class="flex items-center gap-1.5 truncate">
+                            <span class="font-black text-amber-300 w-6 shrink-0">${medals[idx]}</span>
+                            <span class="font-bold text-white truncate">${item.name}</span>
+                            <span class="text-[9px] px-1 rounded border ${badgeClass} shrink-0">${item.status}</span>
+                        </div>
+                        <span class="font-black text-emerald-400 shrink-0 ml-2">${formatKRW(item.balance)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * ============================================================================
+         * 10. 이벤트 바인딩 (터치, 마우스, 스페이스바, 랭킹 이름 등록, 단톡방 복사)
+         * ============================================================================
+         */
+        el.tradeBtn.addEventListener('mousedown', startHolding);
+        window.addEventListener('mouseup', stopHolding);
+        el.tradeBtn.addEventListener('touchstart', startHolding, { passive: false });
+        window.addEventListener('touchend', stopHolding, { passive: false });
+        window.addEventListener('touchcancel', stopHolding, { passive: false });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && document.activeElement !== el.playerNameInput) {
+                e.preventDefault();
+                if (!e.repeat) startHolding();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' && document.activeElement !== el.playerNameInput) {
+                e.preventDefault();
+                stopHolding();
+            }
+        });
+
+        window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        el.muteBtn.addEventListener('click', () => {
+            sfx.init();
+            const isMuted = sfx.toggleMute();
+            el.muteBtn.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        el.startBtn.addEventListener('click', startGame);
+        el.restartBtn.addEventListener('click', startGame);
+
+        el.saveRecordBtn.addEventListener('click', () => {
+            const rawName = el.playerNameInput.value.trim();
+            const cleanName = rawName.length > 0 ? rawName : '익명의 직장인';
+            const board = loadLeaderboard();
+            const target = board.find(item => item.id === state.latestEntryId);
+            if (target) {
+                target.name = cleanName;
+                saveLeaderboard(board);
+                renderLeaderboard(el.resultLeaderboardList, state.latestEntryId);
+                renderLeaderboard(el.startLeaderboardList);
+            }
+            el.newRecordBox.classList.add('hidden');
+        });
+
+        el.shareBtn.addEventListener('click', () => {
+            const board = loadLeaderboard();
+            const myEntry = board.find(item => item.id === state.latestEntryId);
+            const playerName = myEntry ? myEntry.name : '직장인';
+            const statusText = el.endingStampBadge.textContent;
+            const shareText = `[눈치 단타: 바이스 오피스 60초]\n👤 플레이어: ${playerName}\n🏁 결과: ${statusText}\n💰 최종 자산: ${formatKRW(state.balance)} (${formatROI(state.balance)})\n🔥 최고 파동 배율: ${state.maxLeverageHit}x\n\n김 부장·박 과장 몰래 100만원으로 1조원 찍고 퇴사 가능? 👇`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = shareText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                el.copyToast.classList.remove('hidden');
+            } catch (e) {}
+            document.body.removeChild(tempArea);
+        });
+
+        // 초기 화면 랭킹 렌더링 & 애니메이션 루프 시작
+        window.onload = function () {
+            initVillains();
+            renderLeaderboard(el.startLeaderboardList);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
 </body>
 </html>
